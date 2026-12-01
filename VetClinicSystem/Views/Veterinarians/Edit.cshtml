@@ -1,0 +1,46 @@
+﻿@model VetClinicSystem.Models.Veterinarian
+@{
+    ViewData["Title"] = "Veteriner Hekim Düzenle";
+}
+
+<h2>Veteriner Hekim Düzenle</h2>
+<hr />
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label">Ad Soyad</label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Specialty" class="form-label">Uzmanlık Alanı</label>
+                <input asp-for="Specialty" class="form-control" />
+                <span asp-validation-for="Specialty" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="WorkStartTime" class="form-label">Mesai Başlangıç</label>
+                    <input asp-for="WorkStartTime" type="time" class="form-control" />
+                    <span asp-validation-for="WorkStartTime" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="WorkEndTime" class="form-label">Mesai Bitiş</label>
+                    <input asp-for="WorkEndTime" type="time" class="form-control" />
+                    <span asp-validation-for="WorkEndTime" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+}
