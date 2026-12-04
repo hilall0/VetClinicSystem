@@ -1,0 +1,72 @@
+﻿@model VetClinicSystem.Models.Pet
+@{
+    ViewData["Title"] = $"{Model.Name} - Aşı Karnesi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.Name - Aşı ve Sağlık Karnesi</h2>
+    <a asp-action="Index" class="btn btn-secondary">← Listeye Dön</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3"><strong>Tür:</strong> @Model.Species</div>
+            <div class="col-md-3"><strong>Irk:</strong> @(Model.Breed ?? "-")</div>
+            <div class="col-md-3"><strong>Doğum Tarihi:</strong> @(Model.BirthDate?.ToString("dd.MM.yyyy") ?? "-")</div>
+            <div class="col-md-3"><strong>Sahibi:</strong> @Model.Owner?.FullName</div>
+        </div>
+    </div>
+</div>
+
+@if(TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h4>Uygulanan Aşılar</h4>
+    @if(User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+    {
+        <a asp-controller="VaccineRecords" asp-action="Create" asp-route-petId="@Model.Id" class="btn btn-sm btn-success">+ Yeni Aşı Kaydı Ekle</a>
+    }
+</div>
+
+@if (!Model.VaccineRecords.Any())
+{
+    <div class="alert alert-light border">Bu hayvana ait henüz bir aşı kaydı bulunmuyor.</div>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Aşı Adı</th>
+                <th>Uygulama Tarihi</th>
+                <th>Sonraki Hatırlatma Tarihi</th>
+                @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                {
+                    <th style="width: 100px;">İşlem</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var vaccine in Model.VaccineRecords)
+            {
+                <tr>
+                    <td>@vaccine.VaccineName</td>
+                    <td>@vaccine.AdministeredDate.ToString("dd.MM.yyyy")</td>
+                    <td>@(vaccine.NextDueDate?.ToString("dd.MM.yyyy") ?? "Tek doz / Belirtilmedi")</td>
+                    @if(User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                    {
+                        <td>
+                            <form asp-controller="VaccineRecords" asp-action="Delete" asp-route-id="@vaccine.Id" method="post" onsubmit="return confirm('Bu aşı kaydını silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}

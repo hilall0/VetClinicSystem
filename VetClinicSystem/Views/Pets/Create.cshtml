@@ -1,0 +1,52 @@
+﻿@model  VetClinicSystem.Models.Pet
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan Ekle";
+}
+
+<h2>Yeni Evcil Hayvan Ekle</h2>
+<hr />
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Adı</label>
+                <input asp-for="Name" class="form-control" placeholder="Örn: Pamuk" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Species" class="form-label">Tür</label>
+                <select asp-for="Species" class="form-select">
+                    <option value="">-- Tür Seçiniz --</option>
+                    <option value="Kedi">Kedi</option>
+                    <option value="Köpek">Köpek</option>
+                    <option value="Kuş">Kuş</option>
+                    <option value="Tavşan">Tavşan</option>
+                    <option value="Diğer">Diğer</option>
+                </select>
+                <span asp-validation-for="Species" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Breed" class="form-label">Irk (Opsiyonel)</label>
+                <input asp-for="Breed" class="form-control" placeholder="Örn: Tekir, Golden Retriever" />
+                <span asp-validation-for="Breed" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BirthDate" class="form-label">Doğum Tarihi (Opsiyonel)</label>
+                <input asp-for="BirthDate" type="date" class="form-control" />
+                <span asp-validation-for="BirthDate" type="date" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+}

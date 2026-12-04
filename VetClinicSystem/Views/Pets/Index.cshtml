@@ -1,0 +1,62 @@
+﻿@model IEnumerable<VetClinicSystem.Models.Pet>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+    bool isStaff = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@(isStaff ? "Klinikteki Tüm Evcil Hayvanlar" : "Evcil Hayvanlarım")</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Hayvan Ekle</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı bir evcil hayvan bulunmuyor.</div>
+}
+else
+{
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Adı</th>
+                <th>Tür</th>
+                <th>Irk</th>
+                <th>Doğum Tarihi</th>
+                @if (isStaff)
+                {
+                    <th>Sahibi</th>
+                }
+                <th>Aşı Sayısı</th>
+                <th style="width: 240px;">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var item in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@item.Name</td>
+                    <td>@item.Species</td>
+                    <td>@(item.Breed ?? "-")</td>
+                    <td>@(item.BirthDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                    @if (isStaff)
+                    {
+                        <td>@item.Owner?.FullName</td>
+                    }
+                    <td><span class="badge bg-info text-dark">@item.VaccineRecords.Count Aşı</span></td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white">Aşı Karnesi</a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu kaydı silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
