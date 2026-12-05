@@ -24,7 +24,7 @@ namespace VetClinicSystem.Models
         public string OwnerId { get; set; } = string.Empty;
         public ApplicationUser? Owner { get; set; }
 
-        public ICollection<VaccineRecord> VaccineRecords { get; set; }
+        public ICollection<VaccineRecord> VaccineRecords { get; set; } = new List<VaccineRecord>();
         public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
     }
 }
