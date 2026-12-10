@@ -49,7 +49,38 @@ else
 
                 <tr>
                     <td class="fw-semibold">
-                        @item.StartTime.ToString("dd")
+                        @item.StartTime.ToString("dd.MM.yyyy HH:mm") - @item.EndTime.ToString("HH:mm")
+                    </td>
+                    <td>@item.Pet?.Name (@item.Pet?.Species)</td>
+                    @if (isStaff)
+                    {
+                        <td>@item.Pet?.Owner?.FullName</td>
+                    }
+                    <td>@item.Veterinarian?.FullName</td>
+                    <td>@item.Service?.Name (@item.Service?.DurationMinutes dk)</td>
+                    <td><span class="badge @badgeClass">@statusText</span></td>
+                    <td>
+                        @if (isStaff && item.Status != AppointmentStatus.IptalEdildi && item.Status != AppointmentStatus.Tamamlandi)
+                        {
+                            <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="status" value="@AppointmentStatus.Onaylandi" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Onayla</button>
+                            </form>
+                            <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="status" value="@AppointmentStatus.Tamamlandi" />
+                                <button type="submit" class="btn btn-sm btn-outline-success">Tamamla</button>
+                            </form>
+                        }
+                        @if(item.Status == AppointmentStatus.Beklemede || (isStaff && item.Status == AppointmentStatus.Onaylandi))
+                        {
+                            <form asp-action="UpdateStatus" method="post" class="d-inline" onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="status" value="@AppointmentStatus.IptalEdildi" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                            </form>
+                        }
                     </td>
                 </tr>
             }

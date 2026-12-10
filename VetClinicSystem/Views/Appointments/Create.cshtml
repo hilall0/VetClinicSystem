@@ -1,0 +1,57 @@
+﻿@model VetClinicSystem.Models.Appointment
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+}
+
+<h2>Yeni Randevu Oluştur</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="PetId" class="form-label">Evcil Hayvan</label>
+                <select asp-for="PetId" asp-items="ViewBag.PetId" class="form-select">
+                    <option value="">-- Evcil Hayvan Seçiniz --</option>
+                </select>
+                <span asp-validation-for="PetId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="VeterinarianId" class="form-label">Veteriner Hekim</label>
+                <select asp-for="VeterinarianId" asp-items="ViewBag.VeterinarianId" class="form-select">
+                    <option value="">-- Veteriner Hekim Seçiniz --</option>
+                </select>
+                <span asp-validation-for="VeterinarianId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ServiceId" class="form-label">Hizmet</label>
+                <select asp-for="ServiceId" asp-items="ViewBag.ServiceId" class="form-select">
+                    <option value="">-- Hizmet Seçiniz --</option>
+                </select>
+                <span asp-validation-for="ServiceId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="StartTime" class="form-label">Randevu Başlangıç Tarihi ve Saati</label>
+                <input asp-for="StartTime" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label">Şikayet / Not (Opsiyonel)</label>
+                <textarea asp-for="Notes" rows="3" class="form-control" placeholder="Varsabelirtmek istediğiniz şikayet veya not..."></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Randevu Oluştur</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+}
