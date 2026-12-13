@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using VetClinicSystem.ApplicationServices;
 using VetClinicSystem.Data;
 using VetClinicSystem.Models;
 
@@ -13,11 +14,16 @@ namespace VetClinicSystem.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IClinicService _clinicService;
 
-        public AppointmentsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public AppointmentsController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            IClinicService clinicService)
         {
             _context = context;
             _userManager = userManager;
+            _clinicService = clinicService;
         }
 
         public async Task<IActionResult> Index()
@@ -63,98 +69,49 @@ namespace VetClinicSystem.Controllers
             var currentUserId = _userManager.GetUserId(User);
             bool isStaff = User.IsInRole("Admin") || User.IsInRole("Veteriner");
 
-            var pet = await _context.Pets.FindAsync(appointment.PetId);
-            var vet = await _context.Veterinarians.FindAsync(appointment.VeterinarianId);
-            var service = await _context.Services.FindAsync(appointment.ServiceId);
+            ModelState.Remove(nameof(Appointment.EndTime));
+            ModelState.Remove(nameof(Appointment.Status));
 
-            if (pet == null || vet == null || service == null)
+            if (!ModelState.IsValid)
             {
-                ModelState.AddModelError(string.Empty, "Lütfen geçerli bir hasta, veteriner hekim ve hizmet seçiniz.");
                 await PopulateDropdownsAsync(appointment);
                 return View(appointment);
             }
 
-            if (!isStaff && pet.OwnerId != currentUserId)
+            var result = await _clinicService.CreateAppointmentAsync(
+                appointment.PetId,
+                appointment.VeterinarianId,
+                appointment.ServiceId,
+                appointment.StartTime,
+                currentUserId,
+                isStaff,
+                appointment.Notes);
+
+            if (!result.Success)
             {
-                return Forbid();
+                ModelState.AddModelError("StartTime", result.Message);
+                await PopulateDropdownsAsync(appointment);
+                return View(appointment);
             }
 
-            if (appointment.StartTime <= DateTime.Now)
-            {
-                ModelState.AddModelError("StartTime", "Geçmiş bir tarih ve saate randevu oluşturulamaz.");
-            }
-
-            TimeSpan requestedStart = appointment.StartTime.TimeOfDay;
-            TimeSpan requestedEnd = requestedStart.Add(TimeSpan.FromMinutes(service.DurationMinutes));
-
-            if (requestedStart < vet.WorkStartTime || requestedEnd > vet.WorkEndTime)
-            {
-                ModelState.AddModelError("StartTime",
-                    $"{vet.FullName} yalnızca {vet.WorkStartTime:hh\\:mm} - {vet.WorkEndTime:hh\\:mm} saatleri arasında çalışmaktadır (Hizmet süresi: {service.DurationMinutes} dk).");
-            }
-
-            DateTime newStartUtc = DateTime.SpecifyKind(appointment.StartTime, DateTimeKind.Utc);
-            DateTime newEndUtc = newStartUtc.AddMinutes(service.DurationMinutes);
-
-            bool hasConflict = await _context.Appointments.AnyAsync(existing =>
-                existing.VeterinarianId == vet.Id &&
-                existing.Status != AppointmentStatus.IptalEdildi &&
-                existing.StartTime < newEndUtc &&
-                existing.EndTime > newStartUtc);
-
-            if (hasConflict)
-            {
-                ModelState.AddModelError("StartTime",
-                    $"{vet.FullName} için seçilen tarih ve saat aralığında başka bir randevu bulunmaktadır. Lütfen farklı bir saat seçiniz.");
-            }
-
-            if (ModelState.IsValid)
-            {
-                appointment.StartTime = newStartUtc;
-                appointment.EndTime = newEndUtc;
-                appointment.Status = AppointmentStatus.Beklemede;
-
-                _context.Appointments.Add(appointment);
-                await _context.SaveChangesAsync();
-
-                TempData["Success"] = "Randevunuz başarıyla oluşturuldu.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            await PopulateDropdownsAsync(appointment);
-            return View(appointment);
+            TempData["Success"] = result.Message;
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateStatus(int id, AppointmentStatus status, string? notes = null)
         {
-            var appointment = await _context.Appointments
-                .Include(a => a.Pet)
-                .FirstOrDefaultAsync(a => a.Id == id);
-
-            if (appointment == null) return NotFound();
-
             var currentUserId = _userManager.GetUserId(User);
             bool isStaff = User.IsInRole("Admin") || User.IsInRole("Veteriner");
 
-            if (!isStaff)
+            var result = await _clinicService.UpdateAppointmentStatusAsync(id, status, notes, currentUserId, isStaff);
+            if (!result.Success)
             {
-                if (appointment.Pet?.OwnerId != currentUserId || status != AppointmentStatus.IptalEdildi)
-                {
-                    return Forbid();
-                }
+                return Forbid();
             }
 
-            appointment.Status = status;
-            if (!string.IsNullOrWhiteSpace(notes))
-            {
-                appointment.Notes = notes.Trim();
-            }
-
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] = "Randevu durumu güncellendi.";
+            TempData["Success"] = result.Message;
             return RedirectToAction(nameof(Index));
         }
 
