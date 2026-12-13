@@ -32,8 +32,9 @@ else
                 }
                 <th>Veteriner Hekim</th>
                 <th>Hizmet</th>
+                <th>Muayene Notu</th>
                 <th>Durum</th>
-                <th style="width: 230px;">İşlemler</th>
+                <th style="width: 260px;">İşlemler</th>
             </tr>
         </thead>
         <tbody>
@@ -42,6 +43,7 @@ else
                 var (badgeClass, statusText) = item.Status switch
                 {
                     AppointmentStatus.Onaylandi => ("bg-primary", "Onaylandı"),
+                    AppointmentStatus.Reddedildi => ("bg-dark", "Reddedildi"),
                     AppointmentStatus.Tamamlandi => ("bg-success", "Tamamlandı"),
                     AppointmentStatus.IptalEdildi => ("bg-danger", "İptal Edildi"),
                     _ => ("bg-warning text-dark", "Beklemede")
@@ -58,9 +60,10 @@ else
                     }
                     <td>@item.Veterinarian?.FullName</td>
                     <td>@item.Service?.Name (@item.Service?.DurationMinutes dk)</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Notes) ? "-" : item.Notes)</td>
                     <td><span class="badge @badgeClass">@statusText</span></td>
                     <td>
-                        @if (isStaff && item.Status != AppointmentStatus.IptalEdildi && item.Status != AppointmentStatus.Tamamlandi)
+                        @if (isStaff && item.Status != AppointmentStatus.IptalEdildi && item.Status != AppointmentStatus.Reddedildi && item.Status != AppointmentStatus.Tamamlandi)
                         {
                             <form asp-action="UpdateStatus" method="post" class="d-inline">
                                 <input type="hidden" name="id" value="@item.Id" />
@@ -69,16 +72,29 @@ else
                             </form>
                             <form asp-action="UpdateStatus" method="post" class="d-inline">
                                 <input type="hidden" name="id" value="@item.Id" />
-                                <input type="hidden" name="status" value="@AppointmentStatus.Tamamlandi" />
-                                <button type="submit" class="btn btn-sm btn-outline-success">Tamamla</button>
+                                <input type="hidden" name="status" value="@AppointmentStatus.Reddedildi" />
+                                <button type="submit" class="btn btn-sm btn-outline-dark">Reddet</button>
                             </form>
                         }
-                        @if(item.Status == AppointmentStatus.Beklemede || (isStaff && item.Status == AppointmentStatus.Onaylandi))
+
+                        @if (isStaff && item.Status != AppointmentStatus.IptalEdildi && item.Status != AppointmentStatus.Reddedildi)
                         {
-                            <form asp-action="UpdateStatus" method="post" class="d-inline" onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                            <form asp-action="UpdateStatus" method="post" class="mt-1">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="status" value="@AppointmentStatus.Tamamlandi" />
+                                <div class="input-group input-group-sm">
+                                    <input type="text" name="notes" value="@item.Notes" class="form-control" placeholder="Muayene notu..." />
+                                    <button type="submit" class="btn btn-outline-success">Tamamla</button>
+                                </div>
+                            </form>
+                        }
+
+                        @if (item.Status == AppointmentStatus.Beklemede || (isStaff && item.Status == AppointmentStatus.Onaylandi))
+                        {
+                            <form asp-action="UpdateStatus" method="post" class="d-inline mt-1" onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
                                 <input type="hidden" name="id" value="@item.Id" />
                                 <input type="hidden" name="status" value="@AppointmentStatus.IptalEdildi" />
-                                <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger mt-1">İptal Et</button>
                             </form>
                         }
                     </td>

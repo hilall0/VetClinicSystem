@@ -4,9 +4,15 @@ namespace VetClinicSystem.Models
 {
     public enum AppointmentStatus
     {
+        [Display(Name = "Bekliyor")]
         Beklemede,
+        [Display(Name = "Onaylandı")]
         Onaylandi,
+        [Display(Name = "Reddedildi")]
+        Reddedildi,
+        [Display(Name = "Tamamlandı")]
         Tamamlandi,
+        [Display(Name = "İptal Edildi")]
         IptalEdildi
     }
     public class Appointment

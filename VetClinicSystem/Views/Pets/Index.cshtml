@@ -20,12 +20,14 @@
 }
 else
 {
-    <table class="table table-bordered table-hover">
+    <table class="table table-bordered table-hover align-middle">
         <thead class="table-light">
             <tr>
+                <th style="width: 70px;">Foto</th>
                 <th>Adı</th>
                 <th>Tür</th>
                 <th>Irk</th>
+                <th>Kilo</th>
                 <th>Doğum Tarihi</th>
                 @if (isStaff)
                 {
@@ -36,12 +38,23 @@ else
             </tr>
         </thead>
         <tbody>
-            @foreach(var item in Model)
+            @foreach (var item in Model)
             {
                 <tr>
+                    <td class="text-center">
+                        @if (!string.IsNullOrWhiteSpace(item.PhotoUrl))
+                        {
+                            <img src="@item.PhotoUrl" alt="@item.Name" class="rounded" style="width: 48px; height: 48px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
                     <td class="fw-semibold">@item.Name</td>
                     <td>@item.Species</td>
                     <td>@(item.Breed ?? "-")</td>
+                    <td>@(item.Weight.HasValue ? $"{item.Weight:0.##} kg" : "-")</td>
                     <td>@(item.BirthDate?.ToString("dd.MM.yyyy") ?? "-")</td>
                     @if (isStaff)
                     {

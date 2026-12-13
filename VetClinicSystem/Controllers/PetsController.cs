@@ -113,6 +113,9 @@ namespace VetClinicSystem.Controllers
                 existingPet.BirthDate = updatedPet.BirthDate.HasValue
                     ? DateTime.SpecifyKind(updatedPet.BirthDate.Value, DateTimeKind.Utc) 
                     : null;
+                existingPet.Weight = updatedPet.Weight;
+                existingPet.PhotoUrl = updatedPet.PhotoUrl;
+                existingPet.PhotoUrl = updatedPet.PhotoUrl;
 
                 await _context.SaveChangesAsync();
                 TempData["Success"] = "Evcil hayvan bilgileri güncellendi.";

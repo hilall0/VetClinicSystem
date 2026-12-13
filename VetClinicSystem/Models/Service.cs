@@ -19,5 +19,8 @@ namespace VetClinicSystem.Models
         [Range(0, 100000, ErrorMessage = "Geçerli bir ücret giriniz.")]
         [Display(Name = "Ücret (₺)")]
         public decimal Price { get; set; }
+
+        public ICollection<Veterinarian> Veterinarians { get; set; } = new List<Veterinarian>();
+
     }
 }

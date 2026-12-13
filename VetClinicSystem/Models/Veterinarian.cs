@@ -21,5 +21,6 @@ namespace VetClinicSystem.Models
         public TimeSpan WorkEndTime { get; set; } = new TimeSpan(18, 0, 0);
 
         public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
+        public ICollection<Service> Services { get; set; } = new List<Service>();
     }
 }

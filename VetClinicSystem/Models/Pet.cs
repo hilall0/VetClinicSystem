@@ -20,6 +20,13 @@ namespace VetClinicSystem.Models
         [DataType(DataType.Date)]
         public DateTime? BirthDate { get; set; }
 
+        [Range(0.05, 500, ErrorMessage = "Geçerli bir kilo giriniz (kg).")]
+        [Display(Name = "Kilo (kg)")]
+        public double? Weight { get; set;  }
+
+        [Display(Name="Fotoğraf URL (İsteğe Bağlı)")]
+        public string? PhotoUrl { get; set; }
+
         [Required]
         public string OwnerId { get; set; } = string.Empty;
         public ApplicationUser? Owner { get; set; }

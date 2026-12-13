@@ -158,6 +158,21 @@ namespace VetClinicSystem.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ServiceVeterinarian", b =>
+                {
+                    b.Property<int>("ServicesId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("VeterinariansId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ServicesId", "VeterinariansId");
+
+                    b.HasIndex("VeterinariansId");
+
+                    b.ToTable("ServiceVeterinarian");
+                });
+
             modelBuilder.Entity("VetClinicSystem.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -288,9 +303,15 @@ namespace VetClinicSystem.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("PhotoUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("Species")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<double?>("Weight")
+                        .HasColumnType("double precision");
 
                     b.HasKey("Id");
 
@@ -424,6 +445,21 @@ namespace VetClinicSystem.Migrations
                     b.HasOne("VetClinicSystem.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ServiceVeterinarian", b =>
+                {
+                    b.HasOne("VetClinicSystem.Models.Service", null)
+                        .WithMany()
+                        .HasForeignKey("ServicesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VetClinicSystem.Models.Veterinarian", null)
+                        .WithMany()
+                        .HasForeignKey("VeterinariansId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

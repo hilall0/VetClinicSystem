@@ -127,7 +127,7 @@ namespace VetClinicSystem.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateStatus(int id, AppointmentStatus status)
+        public async Task<IActionResult> UpdateStatus(int id, AppointmentStatus status, string? notes = null)
         {
             var appointment = await _context.Appointments
                 .Include(a => a.Pet)
@@ -147,6 +147,11 @@ namespace VetClinicSystem.Controllers
             }
 
             appointment.Status = status;
+            if (!string.IsNullOrWhiteSpace(notes))
+            {
+                appointment.Notes = notes.Trim();
+            }
+
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Randevu durumu güncellendi.";

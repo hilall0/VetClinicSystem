@@ -24,7 +24,7 @@ namespace VetClinicSystem.Data
                 }
             }
 
-            var adminEmail = "admin@vetclinic.com";
+            var adminEmail = "b241210001@sakarya.edu.tr";
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
             if (adminUser == null)
             {
@@ -36,7 +36,7 @@ namespace VetClinicSystem.Data
                     EmailConfirmed = true
                 };
 
-                var result = await userManager.CreateAsync(adminUser, "Admin123!");
+                var result = await userManager.CreateAsync(adminUser, "sau");
                 if (result.Succeeded)
                 {
                     await userManager.AddToRoleAsync(adminUser, "Admin");
