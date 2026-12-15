@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using VetClinicSystem.Data;
 using VetClinicSystem.Models;
 using VetClinicSystem.ApplicationServices;
+using VetClinicSystem.Mcp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,13 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IClinicService, ClinicService>();
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
+builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
@@ -46,6 +54,9 @@ app.UseRouting();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapControllers();
+app.MapMcp("/mcp");
 
 app.MapControllerRoute(
     name: "default",

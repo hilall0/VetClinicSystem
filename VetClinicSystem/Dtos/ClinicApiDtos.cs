@@ -1,4 +1,4 @@
-﻿using VetClinicSystem.Models
+﻿using VetClinicSystem.Models;
 
 namespace VetClinicSystem.Dtos
 {
@@ -9,7 +9,7 @@ namespace VetClinicSystem.Dtos
         string? Breed,
         double? Weight,
         string? PhotoUrl,
-        DateTime? BirtDate,
+        DateTime? BirthDate,
         string? OwnerName,
         int VaccineCount
     );
@@ -29,6 +29,7 @@ namespace VetClinicSystem.Dtos
         string ServiceName,
         decimal ServicePrice
     );
+
     public record CreateAppointmentApiRequest(
         int PetId,
         int VeterinarianId,
