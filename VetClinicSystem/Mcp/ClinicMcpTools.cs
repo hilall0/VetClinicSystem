@@ -1,9 +1,10 @@
 ﻿using System.ComponentModel;
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using ModelContextProtocol.Server;
 using VetClinicSystem.ApplicationServices;
-using VetClinicSystem.Data;
+using VetClinicSystem.Models;
 
 namespace VetClinicSystem.Mcp
 {
@@ -11,12 +12,30 @@ namespace VetClinicSystem.Mcp
     public class ClinicMcpTools
     {
         private readonly IClinicService _clinicService;
-        private readonly ApplicationDbContext _context;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public ClinicMcpTools(IClinicService clinicService, ApplicationDbContext context)
+        public ClinicMcpTools(
+            IClinicService clinicService,
+            IHttpContextAccessor httpContextAccessor,
+            UserManager<ApplicationUser> userManager)
         {
             _clinicService = clinicService;
-            _context = context;
+            _httpContextAccessor = httpContextAccessor;
+            _userManager = userManager;
+        }
+
+        private (string? UserId, bool IsStaff) GetCurrentUserContext()
+        {
+            var user = _httpContextAccessor.HttpContext?.User;
+            if (user?.Identity?.IsAuthenticated != true)
+            {
+                return (null, false);
+            }
+
+            var userId = _userManager.GetUserId(user);
+            bool isStaff = user.IsInRole("Admin") || user.IsInRole("Veteriner");
+            return (userId, isStaff);
         }
 
         [McpServerTool, Description("Belirli bir klinik hizmeti ve tarih için uygun veteriner randevu saatlerini getirir.")]
@@ -24,6 +43,12 @@ namespace VetClinicSystem.Mcp
             [Description("Hizmet ID'si (örneğin 1)")] int serviceId,
             [Description("Tarih (YYYY-AA-GG formatında, örneğin 2026-12-20)")] string date)
         {
+            var (userId, _) = GetCurrentUserContext();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return JsonSerializer.Serialize(new { error = "Yetkisiz erişim. Lütfen giriş yapın." });
+            }
+
             if (!DateTime.TryParse(date, out var parsedDate))
             {
                 return JsonSerializer.Serialize(new { error = "Geçersiz tarih formatı. YYYY-AA-GG kullanın." });
@@ -33,14 +58,20 @@ namespace VetClinicSystem.Mcp
             return JsonSerializer.Serialize(slots, new JsonSerializerOptions { WriteIndented = true });
         }
 
-        [McpServerTool, Description("Evcil hayvan adına göre uygulanmış ve yaklaşan aşı takvimini listeler.")]
+        [McpServerTool, Description("Evcil hayvan adına göre uygulanmış ve yaklaşan aşı takvimini listeler (yalnızca yetkili kullanıcının hayvanları).")]
         public async Task<string> GetVaccineSchedule(
             [Description("Evcil hayvanın adı (örneğin Pamuk)")] string petName)
         {
-            var summary = await _clinicService.GetVaccineScheduleAsync(petName, userId: null, isStaff: true);
+            var (userId, isStaff) = GetCurrentUserContext();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return JsonSerializer.Serialize(new { error = "Yetkisiz erişim. Lütfen giriş yapın." });
+            }
+
+            var summary = await _clinicService.GetVaccineScheduleAsync(petName, userId, isStaff);
             if (summary == null)
             {
-                return JsonSerializer.Serialize(new { message = $"'{petName}' adına kayıtlı evcil hayvan bulunamadı." });
+                return JsonSerializer.Serialize(new { message = $"'{petName}' adına kayıtlı ve erişim yetkiniz olan bir evcil hayvan bulunamadı." });
             }
 
             var payload = new
@@ -67,7 +98,7 @@ namespace VetClinicSystem.Mcp
             return JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true });
         }
 
-        [McpServerTool, Description("Ortak klinik iş kurallarına göre (çakışma ve mesai saati kontrolüyle) yeni randevu oluşturur.")]
+        [McpServerTool, Description("Ortak klinik iş kurallarına göre (çakışma, mesai saati ve sahiplik kontrolüyle) yeni randevu oluşturur.")]
         public async Task<string> CreateClinicAppointment(
             [Description("Evcil hayvan ID'si")] int petId,
             [Description("Veteriner hekim ID'si")] int veterinarianId,
@@ -75,6 +106,12 @@ namespace VetClinicSystem.Mcp
             [Description("Başlangıç tarih ve saati (örneğin 2026-12-20T10:30:00)")] string startTime,
             [Description("İsteğe bağlı randevu/muayene notu")] string? notes = null)
         {
+            var (userId, isStaff) = GetCurrentUserContext();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return JsonSerializer.Serialize(new { success = false, message = "Yetkisiz erişim. Lütfen giriş yapın." });
+            }
+
             if (!DateTime.TryParse(startTime, out var parsedStart))
             {
                 return JsonSerializer.Serialize(new { success = false, message = "Geçersiz tarih/saat formatı." });
@@ -85,8 +122,8 @@ namespace VetClinicSystem.Mcp
                 veterinarianId,
                 serviceId,
                 parsedStart,
-                requestingUserId: null,
-                isStaff: true,
+                requestingUserId: userId,
+                isStaff: isStaff,
                 notes: notes);
 
             return JsonSerializer.Serialize(new

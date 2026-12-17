@@ -115,7 +115,6 @@ namespace VetClinicSystem.Controllers
                     : null;
                 existingPet.Weight = updatedPet.Weight;
                 existingPet.PhotoUrl = updatedPet.PhotoUrl;
-                existingPet.PhotoUrl = updatedPet.PhotoUrl;
 
                 await _context.SaveChangesAsync();
                 TempData["Success"] = "Evcil hayvan bilgileri güncellendi.";

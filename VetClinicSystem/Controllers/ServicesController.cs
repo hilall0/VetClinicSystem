@@ -69,9 +69,16 @@ namespace VetClinicSystem.Controllers
             var service = await _context.Services.FindAsync(id);
             if (service != null)
             {
-                _context.Services.Remove(service);
-                await _context.SaveChangesAsync();
-                TempData["Success"] = "Hizmet silindi.";
+                try
+                {
+                    _context.Services.Remove(service);
+                    await _context.SaveChangesAsync();
+                    TempData["Success"] = "Hizmet silindi.";
+                }
+                catch (DbUpdateException)
+                {
+                    TempData["Error"] = "Bu hizmete ait randevu kayıtları bulunduğu için silme işlemi yapılamadı.";
+                }
             }
             return RedirectToAction(nameof(Index));
         }

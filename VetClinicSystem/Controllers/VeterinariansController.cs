@@ -28,7 +28,7 @@ namespace VetClinicSystem.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Veterinarian veterinarian)
         {
-            if(veterinarian.WorkEndTime <= veterinarian.WorkStartTime)
+            if (veterinarian.WorkEndTime <= veterinarian.WorkStartTime)
             {
                 ModelState.AddModelError("WorkEndTime", "Mesai bitiş saati, başlangıç saatinden sonra olmalıdır.");
             }
@@ -36,7 +36,7 @@ namespace VetClinicSystem.Controllers
             {
                 _context.Add(veterinarian);
                 await _context.SaveChangesAsync();
-                TempData["Success"] = "Yeni veteriner hekim başarıyla silindi.";
+                TempData["Success"] = "Yeni veteriner hekim başarıyla eklendi.";
                 return RedirectToAction(nameof(Index));
             }
             return View(veterinarian);
@@ -75,12 +75,29 @@ namespace VetClinicSystem.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var veterinarian = await _context.Veterinarians.FindAsync(id);
-            if(veterinarian != null)
+            if (veterinarian == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            bool hasAppointments = await _context.Appointments.AnyAsync(a => a.VeterinarianId == id);
+            if (hasAppointments)
+            {
+                TempData["Error"] = "Bu veteriner hekime ait randevu kayıtları bulunduğu için silme işlemi yapılamadı.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
             {
                 _context.Veterinarians.Remove(veterinarian);
                 await _context.SaveChangesAsync();
                 TempData["Success"] = "Veteriner hekim kaydı silindi.";
             }
+            catch (DbUpdateException)
+            {
+                TempData["Error"] = "Bu veteriner hekime ait ilişkili kayıtlar bulunduğu için silme işlemi yapılamadı.";
+            }
+
             return RedirectToAction(nameof(Index));
         }
     }

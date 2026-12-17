@@ -1,0 +1,49 @@
+﻿@model VetClinicSystem.Models.VaccineRecord
+@{
+    var pet = ViewBag.Pet as VetClinicSystem.Models.Pet;
+    ViewData["Title"] = "Aşı Kaydını Düzenle";
+}
+
+<h2>Aşı Kaydını Düzenle</h2>
+@if (pet != null)
+{
+    <p class="text-muted">
+        <strong>Hasta:</strong> @pet.Name (@pet.Species) - <strong>Sahibi:</strong> @pet.Owner?.FullName
+    </p>
+}
+<hr />
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="PetId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="VaccineName" class="form-label">Aşı Adı</label>
+                <input asp-for="VaccineName" class="form-control" placeholder="Örn: Kuduz Aşısı, Karma Aşı, İç-Dış Parazit" />
+                <span asp-validation-for="VaccineName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AdministeredDate" class="form-label">Uygulama Tarihi</label>
+                <input asp-for="AdministeredDate" type="date" class="form-control" />
+                <span asp-validation-for="AdministeredDate" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NextDueDate" class="form-label">Sonraki Hatırlatma Tarihi (Opsiyonel)</label>
+                <input asp-for="NextDueDate" type="date" class="form-control" />
+                <span asp-validation-for="NextDueDate" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+            <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

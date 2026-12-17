@@ -158,6 +158,31 @@ namespace VetClinicSystem.Controllers.Api
             return Ok(slots);
         }
 
+        [HttpGet("reports/service-revenue")]
+        public async Task<ActionResult<IEnumerable<ServiceRevenueReportDto>>> GetServiceRevenueReport()
+        {
+            var report = await _context.Appointments
+                .Include(a => a.Service)
+                .Where(a => a.Service != null && a.Status != AppointmentStatus.Reddedildi)
+                .GroupBy(a => new
+                {
+                    a.ServiceId,
+                    ServiceName = a.Service!.Name,
+                    a.Service.Price
+                })
+                .Select(g => new ServiceRevenueReportDto
+                {
+                    ServiceId = g.Key.ServiceId,
+                    ServiceName = g.Key.ServiceName,
+                    AppointmentCount = g.Count(),
+                    TotalRevenue = g.Count() * g.Key.Price
+                })
+                .OrderByDescending(r => r.TotalRevenue)
+                .ToListAsync();
+
+            return Ok(report);
+        }
+
         // POST: api/ClinicApi/appointments
         [HttpPost("appointments")]
         public async Task<ActionResult<AppointmentDto>> CreateAppointment([FromBody] CreateAppointmentApiRequest request)

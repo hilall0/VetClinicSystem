@@ -42,4 +42,12 @@ namespace VetClinicSystem.Dtos
         AppointmentStatus Status,
         string? Notes
     );
+
+    public class ServiceRevenueReportDto
+    {
+        public int ServiceId { get; set; }
+        public string ServiceName { get; set; } = string.Empty;
+        public int AppointmentCount { get; set; }
+        public decimal TotalRevenue { get; set; }
+    }
 }

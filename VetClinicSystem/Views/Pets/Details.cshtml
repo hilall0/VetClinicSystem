@@ -53,7 +53,7 @@ else
                 <th>Sonraki Hatırlatma Tarihi</th>
                 @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
                 {
-                    <th style="width: 100px;">İşlem</th>
+                    <th style="width: 150px;">İşlem</th>
                 }
             </tr>
         </thead>
@@ -67,9 +67,12 @@ else
                     @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
                     {
                         <td>
-                            <form asp-controller="VaccineRecords" asp-action="Delete" asp-route-id="@vaccine.Id" method="post" onsubmit="return confirm('Bu aşı kaydını silmek istediğinize emin misiniz?');">
-                                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
-                            </form>
+                            <div class="d-flex gap-1">
+                                <a asp-controller="VaccineRecords" asp-action="Edit" asp-route-id="@vaccine.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                                <form asp-controller="VaccineRecords" asp-action="Delete" asp-route-id="@vaccine.Id" method="post" onsubmit="return confirm('Bu aşı kaydını silmek istediğinize emin misiniz?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                                </form>
+                            </div>
                         </td>
                     }
                 </tr>

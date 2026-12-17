@@ -1,0 +1,86 @@
+﻿@{
+    ViewData["Title"] = "Klinik Asistan";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">🐾 Klinik Asistan (Chatbot)</h5>
+                <span class="badge bg-light text-primary">@ViewBag.CurrentRole (@ViewBag.CurrentUserEmail)</span>
+            </div>
+            <div class="card-body" id="chatBox" style="height: 380px; overflow-y: auto; background-color: #f8f9fa;">
+                <div class="mb-2">
+                    <span class="badge bg-secondary mb-1">Asistan</span>
+                    <div class="p-2 bg-white border rounded shadow-sm d-inline-block">
+                        Merhaba! Size nasıl yardımcı olabilirim?<br />
+                        <small class="text-muted">Örnek: <em>"Pamuk'un aşı takvimi nedir?"</em> veya <em>"Yarın boş saatler neler?"</em></small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white">
+                <form id="chatForm" class="d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <input type="text" id="messageInput" class="form-control" placeholder="Sorunuzu yazın..." autocomplete="off" />
+                    <button type="submit" class="btn btn-primary">Gönder</button>
+                </form>
+                <div class="mt-2 d-flex gap-1 flex-wrap">
+                    <button type="button" class="btn btn-sm btn-outline-secondary quick-q">Yarın boş saatler neler?</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary quick-q">Aşı takvimi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const messageInput = document.getElementById('messageInput');
+        const chatForm = document.getElementById('chatForm');
+
+        function appendMessage(sender, html, isUser) {
+            const wrapper = document.createElement('div');
+            wrapper.className = isUser ? 'mb-2 text-end' : 'mb-2';
+            wrapper.innerHTML = `
+                        <span class="badge ${isUser ? 'bg-primary' : 'bg-secondary'} mb-1">${sender}</span><br/>
+                        <div class="p-2 ${isUser ? 'bg-primary text-white' : 'bg-white border'} rounded shadow-sm d-inline-block text-start" style="max-width: 85%;">
+                            ${html}
+                        </div>
+                    `;
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function sendMessage(text) {
+            if (!text.trim()) return;
+            appendMessage('Siz', text, true);
+            messageInput.value = '';
+
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            const formData = new URLSearchParams();
+            formData.append('message', text);
+
+            const res = await fetch('@Url.Action("Ask", "Assistant")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': token
+                },
+                body: formData.toString()
+            });
+
+            const data = await res.json();
+            appendMessage('Asistan', data.reply, false);
+        }
+
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            sendMessage(messageInput.value);
+        });
+
+        document.querySelectorAll('.quick-q').forEach(btn => {
+            btn.addEventListener('click', () => sendMessage(btn.textContent));
+        });
+    </script>
+}
