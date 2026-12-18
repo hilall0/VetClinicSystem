@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetClinicSystem.ApplicationServices;
 using VetClinicSystem.Data;
@@ -7,45 +9,55 @@ using VetClinicSystem.Models;
 
 namespace VetClinicSystem.Controllers.Api
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class ClinicApiController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
         private readonly IClinicService _clinicService;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public ClinicApiController(ApplicationDbContext context, IClinicService clinicService)
+        public ClinicApiController(
+            ApplicationDbContext context,
+            IClinicService clinicService,
+            UserManager<ApplicationUser> userManager)
         {
             _context = context;
             _clinicService = clinicService;
+            _userManager = userManager;
         }
 
-        // GET: api/ClinicApi/pets?species=Kedi&name=Pamuk&minWeight=2
+        private (string? UserId, bool IsStaff) GetUserContext()
+        {
+            var userId = _userManager.GetUserId(User);
+            var isStaff = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+            return (userId, isStaff);
+        }
+
         [HttpGet("pets")]
         public async Task<ActionResult<IEnumerable<PetDto>>> GetPets(
             [FromQuery] string? species = null,
             [FromQuery] string? name = null,
             [FromQuery] double? minWeight = null)
         {
+            var (userId, isStaff) = GetUserContext();
             var query = _context.Pets
                 .Include(p => p.Owner)
                 .Include(p => p.VaccineRecords)
                 .AsQueryable();
 
+            if (!isStaff)
+                query = query.Where(p => p.OwnerId == userId);
+
             if (!string.IsNullOrWhiteSpace(species))
-            {
                 query = query.Where(p => EF.Functions.ILike(p.Species, $"%{species.Trim()}%"));
-            }
 
             if (!string.IsNullOrWhiteSpace(name))
-            {
                 query = query.Where(p => EF.Functions.ILike(p.Name, $"%{name.Trim()}%"));
-            }
 
             if (minWeight.HasValue)
-            {
                 query = query.Where(p => p.Weight.HasValue && p.Weight.Value >= minWeight.Value);
-            }
 
             var result = await query
                 .OrderBy(p => p.Name)
@@ -65,34 +77,36 @@ namespace VetClinicSystem.Controllers.Api
             return Ok(result);
         }
 
-        // GET: api/ClinicApi/pets/5
         [HttpGet("pets/{id:int}")]
         public async Task<ActionResult<PetDto>> GetPetById(int id)
         {
-            var pet = await _context.Pets
+            var (userId, isStaff) = GetUserContext();
+            var petEntity = await _context.Pets
                 .Include(p => p.Owner)
                 .Include(p => p.VaccineRecords)
-                .Where(p => p.Id == id)
-                .Select(p => new PetDto(
-                    p.Id,
-                    p.Name,
-                    p.Species,
-                    p.Breed,
-                    p.Weight,
-                    p.PhotoUrl,
-                    p.BirthDate,
-                    p.Owner != null ? p.Owner.FullName : null,
-                    p.VaccineRecords.Count
-                ))
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(p => p.Id == id);
 
-            if (pet == null)
+            if (petEntity == null)
                 return NotFound(new { message = $"Id={id} olan evcil hayvan bulunamadı." });
 
-            return Ok(pet);
+            if (!isStaff && petEntity.OwnerId != userId)
+                return Forbid();
+
+            var dto = new PetDto(
+                petEntity.Id,
+                petEntity.Name,
+                petEntity.Species,
+                petEntity.Breed,
+                petEntity.Weight,
+                petEntity.PhotoUrl,
+                petEntity.BirthDate,
+                petEntity.Owner?.FullName,
+                petEntity.VaccineRecords.Count
+            );
+
+            return Ok(dto);
         }
 
-        // GET: api/ClinicApi/appointments?status=Beklemede&veterinarianId=1&date=2026-12-15
         [HttpGet("appointments")]
         public async Task<ActionResult<IEnumerable<AppointmentDto>>> GetAppointments(
             [FromQuery] AppointmentStatus? status = null,
@@ -100,11 +114,15 @@ namespace VetClinicSystem.Controllers.Api
             [FromQuery] int? petId = null,
             [FromQuery] DateTime? date = null)
         {
+            var (userId, isStaff) = GetUserContext();
             var query = _context.Appointments
                 .Include(a => a.Pet)
                 .Include(a => a.Veterinarian)
                 .Include(a => a.Service)
                 .AsQueryable();
+
+            if (!isStaff)
+                query = query.Where(a => a.Pet != null && a.Pet.OwnerId == userId);
 
             if (status.HasValue)
                 query = query.Where(a => a.Status == status.Value);
@@ -144,7 +162,6 @@ namespace VetClinicSystem.Controllers.Api
             return Ok(list);
         }
 
-        // GET: api/ClinicApi/available-slots?serviceId=1&date=2026-12-15
         [HttpGet("available-slots")]
         public async Task<ActionResult<IEnumerable<AvailableSlotDto>>> GetAvailableSlots(
             [FromQuery] int serviceId,
@@ -153,11 +170,12 @@ namespace VetClinicSystem.Controllers.Api
             if (serviceId <= 0)
                 return BadRequest(new { message = "Geçerli bir serviceId parametresi zorunludur." });
 
-            var targetDate = date ?? DateTime.Today.AddDays(1);
+            var targetDate = date ?? DateTime.UtcNow.Date.AddDays(1);
             var slots = await _clinicService.GetAvailableSlotsAsync(serviceId, targetDate);
             return Ok(slots);
         }
 
+        [Authorize(Roles = "Admin,Veteriner")]
         [HttpGet("reports/service-revenue")]
         public async Task<ActionResult<IEnumerable<ServiceRevenueReportDto>>> GetServiceRevenueReport()
         {
@@ -183,20 +201,20 @@ namespace VetClinicSystem.Controllers.Api
             return Ok(report);
         }
 
-        // POST: api/ClinicApi/appointments
         [HttpPost("appointments")]
         public async Task<ActionResult<AppointmentDto>> CreateAppointment([FromBody] CreateAppointmentApiRequest request)
         {
             if (request.PetId <= 0 || request.VeterinarianId <= 0 || request.ServiceId <= 0)
                 return BadRequest(new { message = "PetId, VeterinarianId ve ServiceId alanları pozitif tam sayı olmalıdır." });
 
+            var (userId, isStaff) = GetUserContext();
             var result = await _clinicService.CreateAppointmentAsync(
                 request.PetId,
                 request.VeterinarianId,
                 request.ServiceId,
                 request.StartTime,
-                requestingUserId: null,
-                isStaff: true,
+                requestingUserId: userId,
+                isStaff: isStaff,
                 notes: request.Notes);
 
             if (!result.Success || result.Data == null)
@@ -227,23 +245,26 @@ namespace VetClinicSystem.Controllers.Api
             return CreatedAtAction(nameof(GetAppointments), new { id = dto.Id }, dto);
         }
 
-        // PATCH: api/ClinicApi/appointments/5/status
         [HttpPatch("appointments/{id:int}/status")]
         public async Task<ActionResult<AppointmentDto>> UpdateAppointmentStatus(
             int id,
             [FromBody] UpdateAppointmentStatusApiRequest request)
         {
+            var (userId, isStaff) = GetUserContext();
             var result = await _clinicService.UpdateAppointmentStatusAsync(
                 id,
                 request.Status,
                 request.Notes,
-                requestingUserId: null,
-                isStaff: true);
+                requestingUserId: userId,
+                isStaff: isStaff);
 
             if (!result.Success)
             {
                 if (result.Message.Contains("bulunamadı", StringComparison.OrdinalIgnoreCase))
                     return NotFound(new { message = result.Message });
+
+                if (result.Message.Contains("yetkiniz", StringComparison.OrdinalIgnoreCase))
+                    return Forbid();
 
                 return BadRequest(new { message = result.Message });
             }

@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,65 +9,86 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetClinicSystem.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetClinicSystem</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg vet-navbar sticky-top mb-3">
+            <div class="container">
+                <a class="navbar-brand vet-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="vet-brand-badge">VC</span>
+                    <span>VetClinicSystem</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#vetNav"
+                        aria-controls="vetNav" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="vetNav">
+                    <ul class="navbar-nav me-auto gap-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Assistant" asp-action="Index">Asistan</a>
+                            <a class="nav-link" asp-controller="Assistant" asp-action="Index">Asistan</a>
                         </li>
-                            @if(User.Identity?.IsAuthenticated == true)
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark fw-semibold" asp-controller="Pets" asp-action="Index">
-                                        @(User.IsInRole("Admin") || User.IsInRole("Veteriner") ? "Klinik Hastaları" : "Evcil Hayvanlarım")
-                                        </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark fw-semibold" asp-controller="Appointments" asp-action="Index">
-                                        @(User.IsInRole("Admin") || User.IsInRole("Veteriner") ? "Randevu Takvimi" : "Randevularım")
-                                    </a>
-                                </li>
-                            }
-                            @if (User.IsInRole("Admin"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark fw-semibold" asp-controller="Services" asp-action="Index">Hizmet Yönetimi</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark fw-semibold" asp-controller="Veterinarians" asp-action="Index">Veteriner Hekimler</a>
-                                </li>
-                            }
-                        </ul>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold" asp-controller="Pets" asp-action="Index">
+                                    @(User.IsInRole("Admin") || User.IsInRole("Veteriner") ? "Klinik Hastaları" : "Evcil Hayvanlarım")
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold" asp-controller="Appointments" asp-action="Index">
+                                    @(User.IsInRole("Admin") || User.IsInRole("Veteriner") ? "Randevu Takvimi" : "Randevularım")
+                                </a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold" asp-controller="Services" asp-action="Index">Hizmet Yönetimi</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold" asp-controller="Veterinarians" asp-action="Index">Veteriner Hekimler</a>
+                            </li>
+                        }
+                    </ul>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
+
+    <div class="container vet-main flex-grow-1">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <strong>Başarılı:</strong> @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>Uyarı:</strong> @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+            </div>
+        }
+
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VetClinicSystem - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="vet-footer py-3 mt-auto">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>&copy; 2026 - VetClinicSystem</span>
+            <a class="text-decoration-none text-reset" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

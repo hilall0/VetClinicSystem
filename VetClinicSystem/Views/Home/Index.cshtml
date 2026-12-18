@@ -1,38 +1,73 @@
 ﻿@model VetClinicSystem.Models.DashboardViewModel
 @{
-    ViewData["Title"] = " Ana Sayfa";
+    ViewData["Title"] = "Ana Sayfa";
 }
 
 @if (!Model.IsAuthenticated)
 {
- <div class="p-5 mb-4 bg-light rounded border">
-     <div class="container-fluid py-3">
-         <h1 class="display-5 fw-bold text-primary">Vet Clinic System</h1>
-         <p class="col-md-8 fs-5 text-muted">
-             Evcil dostlarınızın muayene randevularını kolayca planlayın, dijital aşı karnelerini takip edin ve uzman veteriner hekimlerinizle güvenle iletişimde kalın.
-         </p>
-         <div class="d-flex gap-2 mt-3">
-             <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">Hemen Kayıt Ol</a>
-             <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-secondary btn-lg">Giriş Yap</a>
-         </div>
-     </div>
- </div>   
+    <section class="vet-hero mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge rounded-pill bg-light text-dark mb-3 px-3 py-2">
+                    Dijital Klinik &amp; Randevu Yönetimi
+                </span>
+                <h1 class="display-5 fw-bold mb-2">Vet Clinic System</h1>
+                <p class="fs-5 mb-4">
+                    Evcil dostlarınızın muayene randevularını kolayca planlayın, dijital aşı karnelerini takip edin ve uzman veteriner hekimlerinizle güvenle iletişimde kalın.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light text-dark fw-semibold btn-lg px-4">
+                        Hemen Kayıt Ol
+                    </a>
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-light btn-lg px-4">
+                        Giriş Yap
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="p-4 rounded-4" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);">
+                    <div class="small text-uppercase opacity-75 mb-2">Klinik Avantajları</div>
+                    <div class="d-flex justify-content-between py-2 border-bottom border-light border-opacity-25">
+                        <span>Çakışma Kontrollü Randevu</span>
+                        <span class="fw-semibold">7/24</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom border-light border-opacity-25">
+                        <span>Dijital Aşı Takibi</span>
+                        <span class="fw-semibold">Anlık</span>
+                    </div>
+                    <div class="d-flex justify-content-between pt-2">
+                        <span>Akıllı Klinik Asistanı</span>
+                        <span class="fw-semibold">MCP</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
- <h4 class="mb-3">Klinik Hizmetlerimiz</h4>
- <div class="row g-3">
+    <div class="vet-page-header mb-3">
+        <div>
+            <h4 class="fw-bold mb-0">Klinik Hizmetlerimiz</h4>
+            <p class="vet-page-subtitle">Şeffaf süre ve ücret bilgisiyle sunulan başlıca muayene paketleri</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
         @foreach (var service in Model.ClinicServices)
         {
             <div class="col-md-4">
-                <div class="card h-100 shadow-sm">
+                <div class="card h-100">
                     <div class="card-body">
-                        <h5 class="card-title mb-2">@service.Name</h5>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h5 class="card-title fw-bold mb-0">@service.Name</h5>
+                            <span class="badge badge-soft-info rounded-pill px-3 py-2">@service.DurationMinutes dk</span>
+                        </div>
                         <p class="card-text text-muted small mb-0">
                             Ortalama işlem süresi: <strong>@service.DurationMinutes dakika</strong>
                         </p>
                     </div>
-                    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
-                        <span class="badge bg-secondary">@service.DurationMinutes dk</span>
-                        <span class="fw-bold text-primary">@service.Price.ToString("N0") ₺</span>
+                    <div class="card-footer bg-white border-top-0 pt-0 pb-3 px-3 d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Muayene Ücreti</span>
+                        <span class="fw-bold fs-5" style="color: var(--vet-primary-dark);">@service.Price.ToString("N0") ₺</span>
                     </div>
                 </div>
             </div>
@@ -41,46 +76,48 @@
 }
 else
 {
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="vet-page-header">
         <div>
-            <h2 class="mb-0">Hoş geldiniz, @Model.FullName</h2>
-            <small class="text-muted">@(Model.IsStaff ? "Klinik Yönetim Özeti" : "Evcil Hayvan ve Randevu Özeti")</small>
+            <h2 class="vet-page-title">Hoş geldiniz, @Model.FullName</h2>
+            <p class="vet-page-subtitle">@(Model.IsStaff ? "Klinik Yönetim Özeti" : "Evcil Hayvan ve Randevu Özeti")</p>
         </div>
-        <div class="d-flex gap-2">
-            <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
-            <a asp-controller="Pets" asp-action="Create" class="btn btn-outline-primary">+ Yeni Hayvan Ekle</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Appointments" asp-action="Create" class="btn btn-vet">+ Yeni Randevu Al</a>
+            <a asp-controller="Pets" asp-action="Create" class="btn btn-outline-vet">+ Yeni Hayvan Ekle</a>
         </div>
     </div>
 
-    <!--İstatistik Kartları-->
+    <!-- İstatistik Kartları -->
     <div class="row g-3 mb-4">
         <div class="col-md-4">
-            <div class="card border-primary h-100">
-                <div class="card-body">
-                    <h6 class="text-muted">@(Model.IsStaff ? "Toplam Kayıtlı Hasta" : "Evcil Hayvanlarım")</h6>
-                    <h2 class="fw-bold text-primary mb-0">@Model.TotalPets</h2>
+            <div class="card h-100" style="border-left: 4px solid var(--vet-primary);">
+                <div class="card-body p-4">
+                    <div class="text-muted small fw-semibold text-uppercase mb-1">
+                        @(Model.IsStaff ? "Toplam Kayıtlı Hasta" : "Evcil Hayvanlarım")
+                    </div>
+                    <h2 class="fw-bold mb-0" style="color: var(--vet-primary-dark);">@Model.TotalPets</h2>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card border-success h-100">
-                <div class="card-body">
-                    <h6 class="text-muted">Yaklaşan Randevular</h6>
+            <div class="card h-100" style="border-left: 4px solid #16a34a;">
+                <div class="card-body p-4">
+                    <div class="text-muted small fw-semibold text-uppercase mb-1">Yaklaşan Randevular</div>
                     <h2 class="fw-bold text-success mb-0">@Model.UpcomingAppointmentsCount</h2>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card border-warning h-100">
-                <div class="card-body">
+            <div class="card h-100" style="border-left: 4px solid var(--vet-accent);">
+                <div class="card-body p-4">
                     @if (Model.IsStaff)
                     {
-                        <h6 class="text-muted">Onay Bekleyen Randevu</h6>
+                        <div class="text-muted small fw-semibold text-uppercase mb-1">Onay Bekleyen Randevu</div>
                         <h2 class="fw-bold text-warning mb-0">@Model.PendingAppointmentsCount</h2>
                     }
                     else
                     {
-                        <h6 class="text-muted">Yaklaşan Aşı Hatırlatması</h6>
+                        <div class="text-muted small fw-semibold text-uppercase mb-1">Yaklaşan Aşı Hatırlatması</div>
                         <h2 class="fw-bold text-warning mb-0">@Model.UpcomingVaccines.Count</h2>
                     }
                 </div>
@@ -88,80 +125,84 @@ else
         </div>
     </div>
 
-    <!--Yaklaşan Randevular Tablosu-->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Yaklaşan Randevular</h5>
-            <a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-link">Tümünü Gör</a>
+    <!-- Yaklaşan Randevular Tablosu -->
+    <div class="card overflow-hidden mb-4">
+        <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
+            <h5 class="mb-0 fw-bold">Yaklaşan Randevular</h5>
+            <a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-outline-vet">Tümünü Gör</a>
         </div>
         <div class="card-body p-0">
             @if (!Model.UpcomingAppointments.Any())
             {
-                <p class="p-3 mb-0 text-muted">Yaklaşan aktif bir randevu bulunmuyor.</p>
+                <p class="p-4 mb-0 text-muted">Yaklaşan aktif bir randevu bulunmuyor.</p>
             }
             else
             {
-                <table class="teble table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Tarih & Saat</th>
-                            <th>Hasta</th>
-                            @if (Model.IsStaff)
-                            {
-                                <th>Sahibi</th>
-                            }
-                            <th>Veteriner Hekim</th>
-                            <th>Hizmet</th>
-                            <th>Durum</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model.UpcomingAppointments)
-                        {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
                             <tr>
-                                <td class="fw-semibold">@item.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
-                                <td>@item.Pet?.Name</td>
+                                <th>Tarih &amp; Saat</th>
+                                <th>Hasta</th>
                                 @if (Model.IsStaff)
                                 {
-                                    <td>@item.Pet?.Owner?.FullName</td>
+                                    <th>Sahibi</th>
                                 }
-                                <td>@item.Veterinarian?.FullName</td>
-                                <td>@item.Service?.Name</td>
-                                <td><span class="badge bg-info text-dark">@item.Status</span></td>
+                                <th>Veteriner Hekim</th>
+                                <th>Hizmet</th>
+                                <th>Durum</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.UpcomingAppointments)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@item.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@item.Pet?.Name</td>
+                                    @if (Model.IsStaff)
+                                    {
+                                        <td>@item.Pet?.Owner?.FullName</td>
+                                    }
+                                    <td>@item.Veterinarian?.FullName</td>
+                                    <td>@item.Service?.Name</td>
+                                    <td><span class="badge badge-soft-info rounded-pill px-3 py-2">@item.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             }
         </div>
     </div>
 
-    @if(!Model.IsStaff && Model.UpcomingVaccines.Any())
+    @if (!Model.IsStaff && Model.UpcomingVaccines.Any())
     {
-        <div class="card shadow-sm">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">Yaklaşan Aşı Takvimi</h5>
+        <div class="card overflow-hidden">
+            <div class="card-header bg-white py-3 px-4 border-bottom">
+                <h5 class="mb-0 fw-bold">Yaklaşan Aşı Takvimi</h5>
             </div>
             <div class="card-body p-0">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Evcil Hayvan</th>
-                            <th>Aşı Adı</th>
-                            <th>Planlanan Tarih</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var vac in Model.UpcomingVaccines)
-                        {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
                             <tr>
-                                <td>@vac.Pet?.Name</td>
-                                <td>@vac.VaccineName</td>
-                                <td class="fw-semibold text-danger">@vac.NextDueDate?.ToString("dd.MM.yyyy")</td>
+                                <th>Evcil Hayvan</th>
+                                <th>Aşı Adı</th>
+                                <th>Planlanan Tarih</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach (var vac in Model.UpcomingVaccines)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@vac.Pet?.Name</td>
+                                    <td>@vac.VaccineName</td>
+                                    <td class="fw-semibold text-danger">@vac.NextDueDate?.ToString("dd.MM.yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     }

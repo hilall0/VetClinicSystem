@@ -13,6 +13,16 @@ namespace VetClinicSystem.ApplicationServices
             _context = context;
         }
 
+        private static DateTime ToUtc(DateTime value)
+        {
+            return value.Kind switch
+            {
+                DateTimeKind.Utc => value,
+                DateTimeKind.Local => value.ToUniversalTime(),
+                _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+            };
+        }
+
         public async Task<List<AvailableSlotDto>> GetAvailableSlotsAsync(int serviceId, DateTime date)
         {
             var service = await _context.Services
@@ -41,6 +51,7 @@ namespace VetClinicSystem.ApplicationServices
             var slots = new List<AvailableSlotDto>();
             var step = TimeSpan.FromMinutes(30);
             var duration = TimeSpan.FromMinutes(service.DurationMinutes);
+            var nowUtc = DateTime.UtcNow;
 
             foreach (var vet in eligibleVets.OrderBy(v => v.FullName))
             {
@@ -56,7 +67,7 @@ namespace VetClinicSystem.ApplicationServices
                         a.StartTime < slotEnd &&
                         a.EndTime > current);
 
-                    if (!overlaps && current > DateTime.Now)
+                    if (!overlaps && current > nowUtc)
                     {
                         slots.Add(new AvailableSlotDto(
                             vet.Id,
@@ -92,14 +103,14 @@ namespace VetClinicSystem.ApplicationServices
             if (pet == null)
                 return null;
 
-            var now = DateTime.UtcNow;
+            var nowUtc = DateTime.UtcNow;
             var past = pet.VaccineRecords
-                .Where(v => v.AdministeredDate <= now)
+                .Where(v => ToUtc(v.AdministeredDate) <= nowUtc)
                 .OrderByDescending(v => v.AdministeredDate)
                 .ToList();
 
             var upcoming = pet.VaccineRecords
-                .Where(v => v.NextDueDate.HasValue && v.NextDueDate.Value >= now.Date)
+                .Where(v => v.NextDueDate.HasValue && ToUtc(v.NextDueDate.Value).Date >= nowUtc.Date)
                 .OrderBy(v => v.NextDueDate)
                 .ToList();
 
@@ -126,7 +137,7 @@ namespace VetClinicSystem.ApplicationServices
                 return new ServiceResult<Appointment>(false, "Geçerli bir evcil hayvan, veteriner hekim ve hizmet seçilmelidir.");
             }
 
-            if (!isStaff && !string.IsNullOrWhiteSpace(requestingUserId) && pet.OwnerId != requestingUserId)
+            if (!isStaff && (string.IsNullOrWhiteSpace(requestingUserId) || pet.OwnerId != requestingUserId))
             {
                 return new ServiceResult<Appointment>(false, "Başka bir kullanıcıya ait evcil hayvan için randevu oluşturamazsınız.");
             }
@@ -136,13 +147,16 @@ namespace VetClinicSystem.ApplicationServices
                 return new ServiceResult<Appointment>(false, $"{vet.FullName} seçilen '{service.Name}' hizmetini sunmamaktadır.");
             }
 
-            if (startTime <= DateTime.Now)
+            var newStartUtc = ToUtc(startTime);
+            var newEndUtc = newStartUtc.AddMinutes(service.DurationMinutes);
+
+            if (newStartUtc <= DateTime.UtcNow)
             {
                 return new ServiceResult<Appointment>(false, "Geçmiş bir tarih ve saate randevu oluşturulamaz.");
             }
 
-            TimeSpan requestedStart = startTime.TimeOfDay;
-            TimeSpan requestedEnd = requestedStart.Add(TimeSpan.FromMinutes(service.DurationMinutes));
+            TimeSpan requestedStart = newStartUtc.TimeOfDay;
+            TimeSpan requestedEnd = newEndUtc.TimeOfDay;
 
             if (requestedStart < vet.WorkStartTime || requestedEnd > vet.WorkEndTime)
             {
@@ -151,9 +165,6 @@ namespace VetClinicSystem.ApplicationServices
                     $"{vet.FullName} yalnızca {vet.WorkStartTime:hh\\:mm} - {vet.WorkEndTime:hh\\:mm} saatleri arasında çalışmaktadır (Hizmet süresi: {service.DurationMinutes} dk)."
                 );
             }
-
-            var newStartUtc = DateTime.SpecifyKind(startTime, DateTimeKind.Utc);
-            var newEndUtc = newStartUtc.AddMinutes(service.DurationMinutes);
 
             bool hasConflict = await _context.Appointments.AnyAsync(existing =>
                 existing.VeterinarianId == vet.Id &&
@@ -166,7 +177,7 @@ namespace VetClinicSystem.ApplicationServices
             {
                 return new ServiceResult<Appointment>(
                     false,
-                    $"{vet.FullName} için seçilen tarih ve saat aralığında ({startTime:HH:mm} - {startTime.AddMinutes(service.DurationMinutes):HH:mm}) başka bir randevu bulunmaktadır."
+                    $"{vet.FullName} için seçilen tarih ve saat aralığında ({newStartUtc:HH:mm} - {newEndUtc:HH:mm}) başka bir randevu bulunmaktadır."
                 );
             }
 
