@@ -92,7 +92,7 @@ Yerel ortamda Node.js / MCP Inspector kurulu olmadığı için `/mcp` ucu PowerS
 - **MCP — `get_vaccine_schedule` Çıktısı:** ![MCP Aşı Takvimi](VetClinicSystem/docs/mcp-asi-takvimi.png)
 - **MCP — `get_available_slots` Çıktısı:** ![MCP Uygun Saatler](VetClinicSystem/docs/mcp-uygun-saatler.png)
 - **MCP — `create_clinic_appointment` Çıktısı:** ![MCP Randevu Oluşturma](VetClinicSystem/docs/mcp-randevu-olustur.png)
-- **Admin Paneli / Silme Koruması:** ![Admin Paneli](VetClinicSystem/docs/admin-paneli.png)
+- **Admin Paneli / Silme Koruması:** ![Admin Paneli](VetClinicSystem/docs/admin-paneli.png) ![Silme Koruması](VetClinicSystem/docs/silme-korumasi.png)
 - **Veteriner Onay / Muayene Notu Ekranı:** ![Veteriner Paneli](VetClinicSystem/docs/veteriner-paneli.png)
 - **IDOR / Yetkisiz Erişim (`Access Denied` / `403`):** ![Access Denied](VetClinicSystem/docs/access-denied.png)
 ---
