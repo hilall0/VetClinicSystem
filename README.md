@@ -94,7 +94,8 @@ Yerel ortamda Node.js / MCP Inspector kurulu olmadığı için `/mcp` ucu PowerS
 - **MCP — `create_clinic_appointment` Çıktısı:** ![MCP Randevu Oluşturma](VetClinicSystem/docs/mcp-randevu-olustur.png)
 - **MCP — Yetkisiz Erişim (Login Yönlendirmesi):** ![MCP Yetkisiz Erişim](VetClinicSystem/docs/mcp-yetkisiz.png)
 - **MCP — Yetkili `tools/list` Çıktısı:** ![MCP Araç Listesi](VetClinicSystem/docs/mcp-tools-list.png)
-- **MCP — Sahiplik İzolasyonu (`Pamuk` / `Mavi`):** ![MCP Sahiplik İzolasyonu](VetClinicSystem/docs/mcp-sahiplik-izolasyonu.png)
+- **MCP — Sahiplik İzolasyonu (`Pamuk` / `Mavi`):** Pamuk kendi kaydı olduğu için getirilirken, Mavi yetkisiz olduğu için bulunamadı/erişim reddi döner.
+![MCP Sahiplik İzolasyonu](VetClinicSystem/docs/mcp-sahiplik-izolasyonu.png)
 - **Admin Paneli / Silme Koruması:** ![Admin Paneli](VetClinicSystem/docs/admin-paneli.png) ![Silme Koruması](VetClinicSystem/docs/silme-korumasi.png)
 - **Veteriner Onay / Muayene Notu Ekranı:** ![Veteriner Paneli](VetClinicSystem/docs/veteriner-paneli.png)
 - **IDOR / Yetkisiz Erişim (`Access Denied` / `403`):** ![Access Denied](VetClinicSystem/docs/access-denied.png)
