@@ -87,32 +87,33 @@ Yerel ortamda Node.js / MCP Inspector kurulu olmadığı için `/mcp` ucu PowerS
 
 ## 6. Ekran Görüntüleri
 
-- **Veritabanı ER Diyagramı (pgAdmin):** `![ER Diyagramı](VetClinicSystem/docs/er-diagram.png)`
-- **Üye Paneli (Girişli Ana Sayfa):** `![Üye Paneli](VetClinicSystem/docs/uye-paneli.png)`
-- **MCP — `get_vaccine_schedule` Çıktısı:** `![MCP Aşı Takvimi](VetClinicSystem/docs/mcp-asi-takvimi.png)`
-- **MCP — `get_available_slots` Çıktısı:** `![MCP Uygun Saatler](VetClinicSystem/docs/mcp-uygun-saatler.png)`
-- **MCP — `create_clinic_appointment` Çıktısı:** `![MCP Randevu Oluşturma](VetClinicSystem/docs/mcp-randevu-olustur.png)`
-- **Admin Paneli / Silme Koruması:** `![Admin Paneli](VetClinicSystem/docs/admin-paneli.png)`
-- **Veteriner Onay / Muayene Notu Ekranı:** `![Veteriner Paneli](VetClinicSystem/docs/veteriner-paneli.png)`
-- **IDOR / Yetkisiz Erişim (`Access Denied` / `403`):** `![Access Denied](VetClinicSystem/docs/access-denied.png)`
-
-
+- **Veritabanı ER Diyagramı (pgAdmin):** ![ER Diyagramı](VetClinicSystem/docs/er-diagram.png)
+- **Üye Paneli (Girişli Ana Sayfa):** ![Üye Paneli](VetClinicSystem/docs/uye-paneli.png)
+- **MCP — `get_vaccine_schedule` Çıktısı:** ![MCP Aşı Takvimi](VetClinicSystem/docs/mcp-asi-takvimi.png)
+- **MCP — `get_available_slots` Çıktısı:** ![MCP Uygun Saatler](VetClinicSystem/docs/mcp-uygun-saatler.png)
+- **MCP — `create_clinic_appointment` Çıktısı:** ![MCP Randevu Oluşturma](VetClinicSystem/docs/mcp-randevu-olustur.png)
+- **Admin Paneli / Silme Koruması:** ![Admin Paneli](VetClinicSystem/docs/admin-paneli.png)
+- **Veteriner Onay / Muayene Notu Ekranı:** ![Veteriner Paneli](VetClinicSystem/docs/veteriner-paneli.png)
+- **IDOR / Yetkisiz Erişim (`Access Denied` / `403`):** ![Access Denied](VetClinicSystem/docs/access-denied.png)
 ---
 
 ## 7. Yerel Kurulum ve Çalıştırma
 
 1. Depoyu klonlayın ve PostgreSQL bağlantı bilgisini kullanıcı gizli anahtarları (`User Secrets`) veya ortam değişkeni olarak `DefaultConnection` adıyla tanımlayın (parolaları repoya eklemeyin):
    ```bash
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=VetClinicDb;Username=postgres;Password=YOUR_PASSWORD" user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=VetClinicDb;Username=postgres;Password=YOUR_PASSWORD"
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=VetClinicDb;Username=postgres;Password=YOUR_PASSWORD"
+   ```
 
 2. Veritabanı migration'larını uygulayın: 
     ```bash
     dotnet ef database update
+    ```
 
 3. Uygulamayı derleyin ve başlatın (DbInitializer başlangıçta Admin, Veteriner ve Uye rolleri ile örnek verileri oluşturur):
     ```bash
     dotnet build
     dotnet run
+    ```
 
 4. Uygulama açıldıktan sonra tarayıcıdan https://localhost:7296 adresine gidin; MCP uç noktası https://localhost:7296/mcp üzerinden yayınlanır.
 
