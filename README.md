@@ -28,7 +28,7 @@ Ortak klinik iş kuralları (`IClinicService` / `ClinicService`) MVC controller'
 - **Service:** Klinik hizmetleri, süre (`DurationMinutes`) ve ücret (`Price`) bilgisi.
 - **Appointment:** Evcil hayvan, veteriner ve hizmeti birleştiren; başlangıç/bitiş zamanı (`StartTime`, `EndTime`), durum (`Beklemede`, `Onaylandi`, `Reddedildi`, `IptalEdildi` vb.) ve muayene notu (`Notes`) tutan randevu kayıtları.
 
-![ER Diyagramı](docs/er-diagram.png)
+![ER Diyagramı](VetClinicSystem/docs/er-diagram.png)
 
 ---
 
@@ -66,6 +66,7 @@ API uçları entity yerine DTO (`PetDto`, `AppointmentDto`, `AvailableSlotDto`, 
     "totalRevenue": 4000.0
   }
 ]
+```
 
 --- 
 
@@ -86,14 +87,14 @@ Yerel ortamda Node.js / MCP Inspector kurulu olmadığı için `/mcp` ucu PowerS
 
 ## 6. Ekran Görüntüleri
 
-- **Veritabanı ER Diyagramı (pgAdmin):** `![ER Diyagramı](docs/er-diagram.png)`
-- **Üye Paneli (Girişli Ana Sayfa):** `![Üye Paneli](docs/uye-paneli.png)`
-- **MCP — `get_vaccine_schedule` Çıktısı:** `![MCP Aşı Takvimi](docs/mcp-asi-takvimi.png)`
-- **MCP — `get_available_slots` Çıktısı:** `![MCP Uygun Saatler](docs/mcp-uygun-saatler.png)`
-- **MCP — `create_clinic_appointment` Çıktısı:** `![MCP Randevu Oluşturma](docs/mcp-randevu-olustur.png)`
-- **Admin Paneli / Silme Koruması:** `![Admin Paneli](docs/admin-paneli.png)`
-- **Veteriner Onay / Muayene Notu Ekranı:** `![Veteriner Paneli](docs/veteriner-paneli.png)`
-- **IDOR / Yetkisiz Erişim (`Access Denied` / `403`):** `![Access Denied](docs/access-denied.png)`
+- **Veritabanı ER Diyagramı (pgAdmin):** `![ER Diyagramı](VetClinicSystem/docs/er-diagram.png)`
+- **Üye Paneli (Girişli Ana Sayfa):** `![Üye Paneli](VetClinicSystem/docs/uye-paneli.png)`
+- **MCP — `get_vaccine_schedule` Çıktısı:** `![MCP Aşı Takvimi](VetClinicSystem/docs/mcp-asi-takvimi.png)`
+- **MCP — `get_available_slots` Çıktısı:** `![MCP Uygun Saatler](VetClinicSystem/docs/mcp-uygun-saatler.png)`
+- **MCP — `create_clinic_appointment` Çıktısı:** `![MCP Randevu Oluşturma](VetClinicSystem/docs/mcp-randevu-olustur.png)`
+- **Admin Paneli / Silme Koruması:** `![Admin Paneli](VetClinicSystem/docs/admin-paneli.png)`
+- **Veteriner Onay / Muayene Notu Ekranı:** `![Veteriner Paneli](VetClinicSystem/docs/veteriner-paneli.png)`
+- **IDOR / Yetkisiz Erişim (`Access Denied` / `403`):** `![Access Denied](VetClinicSystem/docs/access-denied.png)`
 
 
 ---
