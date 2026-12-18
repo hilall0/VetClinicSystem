@@ -80,8 +80,6 @@ Uygulama, `ModelContextProtocol.AspNetCore` paketini kullanarak HTTP transport �
 | `get_vaccine_schedule` | Okuma | `petName` | Evcil hayvan adına göre geçmiş ve yaklaşan aşı takvimini döndürür (`Uye` rolünde yalnızca kendi hayvanına ait veriyi getirir). |
 | `create_clinic_appointment` | Yazma | `petId`, `veterinarianId`, `serviceId`, `startTime`, `notes?` | Sahiplik, geçmiş tarih, mesai saati ve çakışma kontrollerinden geçerse `Beklemede` durumunda yeni randevu oluşturur. |
 
-### MCP Test Notu
-Yerel ortamda Node.js / MCP Inspector kurulu olmadığı için `/mcp` ucu PowerShell üzerinden HTTP JSON-RPC (`tools/list` ve `tools/call`) istekleriyle test edilmiştir. Test ekran görüntüleri alınırken yerel geliştirmede yetkilendirme geçici olarak devre dışı bırakılmış; teslim sürümünde `ClinicMcpTools.cs` içindeki geçici bypass kaldırılarak `RequireAuthorization()` ve kullanıcı sahiplik kontrolleri aktif bırakılmıştır.
 
 ---
 
